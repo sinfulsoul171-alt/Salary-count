@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assam Teacher Salary Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#1f1f1f;
+    color:#fff;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:#2b2b2b;
+    padding:28px;
+    border-radius:16px;
+    box-shadow:0 20px 45px rgba(0,0,0,.5);
+}
+
+h1{text-align:center;color:#ff7a18}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+}
+
+label{
+    font-size:13px;
+    color:#ccc;
+    font-weight:600;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #555;
+    background:#3a3a3a;
+    color:#fff;
+}
+
+.btn{
+    width:100%;
+    padding:14px;
+    margin-top:16px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-main{
+    background:linear-gradient(135deg,#ff7a18,#ff3d00);
+    color:#fff;
+}
+
+.btn-print{
+    background:#444;
+    color:#fff;
+}
+
+/* ===== PAYSLIP ===== */
+
+#payslip{
+    display:none;
+    margin-top:30px;
+    background:#fff;
+    color:#000;
+    padding:30px;
+    border-radius:6px;
+    position:relative;
+}
+
+.watermark{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) rotate(-25deg);
+    font-size:64px;
+    color:rgba(0,0,0,.04);
+    font-weight:700;
+    pointer-events:none;
+    white-space:nowrap;
+}
+
+.slip-header{
+    text-align:center;
+    border-bottom:2px solid #000;
+    padding-bottom:8px;
+    margin-bottom:10px;
+}
+
+.meta{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+}
+
+th,td{
+    border:1px solid #000;
+    padding:8px;
+    font-size:13px;
+}
+
+th{
+    background:#ff7a18;
+    color:#fff;
+    text-align:center;
+}
+
+.net-box{
+    text-align:right;
+    font-size:20px;
+    font-weight:700;
+    margin-top:12px;
+}
+
+/* ===== PRINT PERFECT PDF ===== */
+
+@media print{
+    body{
+        background:#fff;
+        padding:0;
+        color:#000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size:12px;
+    }
+
+    .container{
+        box-shadow:none;
+        padding:0;
+        background:#fff;
+        color:#000;
+    }
+
+    #payslip{
+        color:#000 !important;
+        page-break-inside: avoid;
+        margin:0;
+        padding:10px;
+    }
+
+    table, th, td{
+        border:1px solid #000 !important;
+        color:#000 !important;
+        font-size:12px;
+    }
+
+    th{
+        background:#ff7a18 !important;
+        color:#fff !important;
+    }
+
+    .meta, .slip-header, .net-box{
+        color:#000 !important;
+        page-break-inside: avoid;
+    }
+
+    .btn{
+        display:none;
+    }
+
+    /* Watermark light */
+    .watermark{
+        color:rgba(0,0,0,.05) !important;
+    }
+
+    /* Force entire payslip on one page */
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Graduate Teacher Salary Calculator (Assam)</h1>
+
+<div class="grid">
+<div><label>Name</label><input type="text" id="name"></div>
+<div><label>Designation</label><input type="text" id="designation" value="Graduate Teacher"></div>
+<div><label>Month</label><select id="monthName" onchange="updateMonthDays()">
+<option value="">Select Month</option>
+<option>January</option>
+<option>February</option>
+<option>March</option>
+<option>April</option>
+<option>May</option>
+<option>June</option>
+<option>July</option>
+<option>August</option>
+<option>September</option>
+<option>October</option>
+<option>November</option>
+<option>December</option>
+</select></div>
+
+<div><label>Month Days</label><input type="number" id="monthDays" readonly></div>
+<div><label>Working Days</label><input type="number" id="workingDays" readonly></div>
+<div><label>LWP</label><input type="number" id="lwp" value="0"></div>
+<div><label>Basic Pay</label><input type="number" id="basicPay" value="0"></div>
+<div><label>Grade Pay</label><select id="gradePay">
+<option value="8700">8700</option>
+<option value="7600">7600</option>
+<option value="6800">6800</option>
+<option value="5400">5400</option>
+<option value="4800">4800</option>
+</select></div>
+<div><label>DA %</label><input type="number" id="daRate" value="58"></div>
+<div><label>HRA</label><select id="hraType">
+<option value="0.10">Urban 10%</option>
+<option value="0.08">Semi-Urban 8%</option>
+<option value="0.07">Rural 7%</option>
+</select></div>
+<div><label>GIS</label><input type="number" id="gis" value="208"></div>
+</div>
+
+<button class="btn btn-main" onclick="calculateSalary()">Calculate Salary</button>
+<button class="btn btn-print" onclick="printPayslip()">Print / Save PDF</button>
+
+<div id="payslip">
+<div class="watermark">© Sawan Basak</div>
+<div class="slip-header">
+<h2>Payslip of Salary of: <span id="psName"></span></h2>
+<div id="psMonth"></div>
+</div>
+<div class="meta">
+<div><b>Designation:</b> <span id="psDesig"></span></div>
+<div><b>Working Days:</b> <span id="psDays"></span></div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>EARNINGS</th>
+<th>AMOUNT (₹)</th>
+<th>DEDUCTIONS</th>
+<th>AMOUNT (₹)</th>
+</tr>
+</thead>
+<tbody id="salaryTable"></tbody>
+</table>
+
+<div class="net-box" id="netSalary"></div>
+</div>
+</div>
+
+<script>
+const MA_FULL=600;
+const SP_FULL=300;
+
+function updateMonthDays(){
+    const month=document.getElementById("monthName").value;
+    let days=31;
+    if(["April","June","September","November"].includes(month)) days=30;
+    else if(month==="February"){
+        const y=new Date().getFullYear();
+        days=(y%4===0&&(y%100!==0||y%400===0))?29:28;
+    }
+    document.getElementById("monthDays").value=days;
+    document.getElementById("workingDays").value=days;
+}
+
+function getProfessionalTax(gross){
+    if(gross<=10000) return 0;
+    if(gross<=15000) return 150;
+    if(gross<=24999) return 180;
+    return 208;
+}
+
+function calculateSalary(){
+    const payslip=document.getElementById("payslip");
+    let name=document.getElementById("name").value;
+    let desig=document.getElementById("designation").value;
+    let month=document.getElementById("monthName").value;
+    let workingDays=Number(document.getElementById("workingDays").value)||0;
+    let lwp=Number(document.getElementById("lwp").value)||0;
+    let basic=Number(document.getElementById("basicPay").value)||0;
+    let grade=Number(document.getElementById("gradePay").value)||0;
+    let daRate=Number(document.getElementById("daRate").value)/100;
+    let hraRate=Number(document.getElementById("hraType").value);
+    let gis=Number(document.getElementById("gis").value)||0;
+
+    if(workingDays===0){ alert("Select month first"); return; }
+
+    let payableDays=Math.max(workingDays-lwp,0);
+
+    // PRO-RATE ALL COMPONENTS
+    let basicPayable = (basic / workingDays) * payableDays;
+    let gradePayable = (grade / workingDays) * payableDays;
+    let payband = basicPayable + gradePayable;
+    let da = payband * daRate;
+    let hra = payband * hraRate;
+    let ma = (MA_FULL / workingDays) * payableDays;
+    let sp = (SP_FULL / workingDays) * payableDays;
+
+    let gross = payband + da + hra + ma + sp;
+
+    let npsEmployee = (payband + da) * 0.10;
+    let pt = getProfessionalTax(gross);
+    let totalDed = pt + npsEmployee + gis;
+    let net = gross - totalDed;
+
+    payslip.style.display="block";
+    document.getElementById("psName").innerText=name;
+    document.getElementById("psDesig").innerText=desig;
+    document.getElementById("psMonth").innerText=month;
+    document.getElementById("psDays").innerText=workingDays;
+
+    document.getElementById("salaryTable").innerHTML=`
+<tr><td>Basic Pay</td><td>₹${basicPayable.toFixed(2)}</td><td>Professional Tax</td><td>₹${pt.toFixed(2)}</td></tr>
+<tr><td>Grade Pay</td><td>₹${gradePayable.toFixed(2)}</td><td>NPS Employee</td><td>₹${npsEmployee.toFixed(2)}</td></tr>
+<tr><td>Dearness Allowance</td><td>₹${da.toFixed(2)}</td><td>GIS</td><td>₹${gis.toFixed(2)}</td></tr>
+<tr><td>House Rent Allowance</td><td>₹${hra.toFixed(2)}</td><td></td><td></td></tr>
+<tr><td>Medical Allowance</td><td>₹${ma.toFixed(2)}</td><td></td><td></td></tr>
+<tr><td>Special Pay</td><td>₹${sp.toFixed(2)}</td><td></td><td></td></tr>
+<tr><th>GROSS</th><th>₹${gross.toFixed(2)}</th><th>TOTAL DEDUCTION</th><th>₹${totalDed.toFixed(2)}</th></tr>
+`;
+    document.getElementById("netSalary").innerText="NET SALARY : ₹"+net.toFixed(2);
+    alert("Salary successfully calculated! Check the payslip data");
+}
+
+function printPayslip(){
+    const payslip=document.getElementById("payslip");
+    if(payslip.style.display==="none"){ alert("Calculate salary first"); return; }
+    window.print();
+}
+
+window.onload=function(){
+    const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("monthName").value=months[new Date().getMonth()];
+    updateMonthDays();
+}
+</script>
+
+</body>
+</html>
